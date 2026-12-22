@@ -1,0 +1,4 @@
+# Site tirado do ar em 2026-12-22. Para voltar a publicar o app, apague este arquivo e o netlify.toml da raiz.
+[build]
+  command = "echo fora do ar"
+  publish = "fora-do-ar"
