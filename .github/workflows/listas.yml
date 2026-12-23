@@ -2,9 +2,9 @@ name: Listas de malware e de sites (abuse.ch)
 
 # Atualiza as duas listas que vão junto com o app:
 #  - web/dados/lista-malware.js: códigos SHA-256 das amostras de Android da MalwareBazaar (precisa da chave);
-#  - web/dados/lista-links.js: sites usados para espalhar malware, da URLhaus.
+#  - web/dados/lista-links.js: sites usados para espalhar malware, da URLhaus (também precisa da chave).
 # A chave grátis do abuse.ch fica no secret ABUSECH_AUTH_KEY (veja docs/LISTAS.md).
-# Sem a chave, a lista de malware continua como está no repositório.
+# Sem a chave, as listas continuam como estão no repositório.
 on:
   schedule:
     - cron: "30 6 * * 1" # toda segunda, 03:30 em Fortaleza
@@ -56,18 +56,23 @@ jobs:
         env:
           CHAVE: ${{ secrets.ABUSECH_AUTH_KEY }}
         run: |
-          ARQ="$RUNNER_TEMP/hostfile.txt"
-          URL="https://urlhaus.abuse.ch/downloads/hostfile/"
-          if [ -n "$CHAVE" ]; then
-            curl -fsSL --retry 3 -H "Auth-Key: $CHAVE" -o "$ARQ" "$URL" || curl -fsSL --retry 3 -o "$ARQ" "$URL" || true
-          else
-            curl -fsSL --retry 3 -o "$ARQ" "$URL" || true
+          if [ -z "$CHAVE" ]; then
+            echo "::notice::Sem o secret ABUSECH_AUTH_KEY: a lista de sites não foi atualizada."
+            exit 0
           fi
-          if [ -s "$ARQ" ]; then
-            python3 scripts/atualizar-links.py "$ARQ" || echo "::warning::A lista da URLhaus veio vazia."
-          else
-            echo "::warning::Não consegui baixar a lista da URLhaus; a lista de sites continua como está."
+          mkdir -p "$RUNNER_TEMP/uh"
+          BASE="https://urlhaus-api.abuse.ch/v2/files/exports/$CHAVE"
+          # O abuse.ch mudou os endereços em 2025 (o antigo /downloads/hostfile/ responde 410).
+          # Tenta os arquivos do mais completo para o mais curto e usa o primeiro que vier.
+          ARQ=""
+          for NOME in hostfile.txt online.csv full.csv.zip recent.csv; do
+            if curl -fsSL --retry 2 -o "$RUNNER_TEMP/uh/$NOME" "$BASE/$NOME"; then ARQ="$RUNNER_TEMP/uh/$NOME"; echo "URLhaus: usando $NOME"; break; fi
+          done
+          if [ -z "$ARQ" ]; then
+            echo "::warning::A URLhaus recusou o download. Confira a chave no secret ABUSECH_AUTH_KEY."
+            exit 0
           fi
+          python3 scripts/atualizar-links.py "$ARQ" || echo "::warning::A lista da URLhaus veio sem sites."
 
       - name: Gravar na main e pedir um APK novo
         env:
