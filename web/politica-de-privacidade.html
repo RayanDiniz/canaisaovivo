@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Política de privacidade · Segurança ZinidTech</title>
+  <style>
+    body { margin: 0; background: #101114; color: #e4e4e7; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+    h1 { color: #fff; font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+    h2 { color: #fff; font-size: 20px; margin: 32px 0 8px; }
+    .data { color: #a1a1aa; margin: 0 0 32px; }
+    a { color: #ff5a67; }
+    .barra { width: 56px; height: 6px; border-radius: 3px; background: #e32636; margin: 0 0 24px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="barra"></div>
+    <h1>Política de privacidade da Segurança</h1>
+    <p class="data">App da ZinidTech, de Rayan Diniz. Última atualização: 23 de dezembro de 2026.</p>
+
+    <p>A Segurança confere os apps e os ajustes do seu celular dentro do próprio aparelho. Ela não coleta, não envia e não vende dados seus. Não tem conta, anúncios nem rastreamento.</p>
+
+    <h2>O que o app lê no aparelho</h2>
+    <p>A lista dos apps instalados que aparecem na tela inicial, as permissões de cada um, quem instalou cada app, se algum usa acessibilidade, administrador do aparelho ou leitura de notificações, e o arquivo de instalação (APK) de cada app, só para calcular o código SHA-256 dele. Também lê ajustes de segurança do sistema: bloqueio de tela, data da atualização de segurança, versão do Android, opções do desenvolvedor, depuração USB e sinais de root. Tudo isso é analisado no aparelho e não é enviado para ninguém.</p>
+
+    <h2>Listas de malware e de sites</h2>
+    <p>As listas usadas para comparar (códigos de malware da MalwareBazaar e sites da URLhaus, do abuse.ch) vêm dentro do app. A comparação acontece no aparelho, sem consulta a servidor.</p>
+
+    <h2>Proteção de links (VPN local)</h2>
+    <p>Se você ligar a proteção de links, o app usa a função de VPN do Android só dentro do aparelho. Ela vê apenas o nome de cada site que um app tenta abrir (por exemplo, exemplo.com), para comparar com a lista de sites perigosos e bloquear os que estiverem nela. O seu tráfego não é enviado para a ZinidTech nem para servidor nenhum: as perguntas de nome de site que não estão na lista seguem para o DNS da sua própria rede, como seguiriam sem o app. O app guarda só quantos sites bloqueou e os últimos 20 sites bloqueados, neste aparelho. Ele não guarda o seu histórico de navegação. Você pode desligar a proteção a qualquer momento no app ou nos ajustes de VPN do Android.</p>
+
+    <h2>Consulta ao VirusTotal (opcional)</h2>
+    <p>Só se você salvar a sua própria chave do VirusTotal nas opções e pedir a consulta: o app envia ao VirusTotal o código SHA-256 do app ou arquivo, junto com a sua chave. O arquivo em si nunca é enviado. A chave fica guardada só no aparelho e pode ser apagada nas opções. O uso da chave segue os termos do próprio VirusTotal.</p>
+
+    <h2>O que fica guardado no aparelho</h2>
+    <p>O histórico das verificações (data, nota e contagens), os códigos SHA-256 já calculados, a lista de arquivos verificados, os resultados de consultas ao VirusTotal e a sua chave, se você salvou uma. Nada disso entra no backup automático do Google. Para apagar, limpe os dados do app nas configurações do celular.</p>
+
+    <h2>Permissões</h2>
+    <p><strong>Internet</strong>: só para a consulta opcional ao VirusTotal. <strong>VPN</strong> (o Android pede quando você liga a proteção de links): para bloquear sites perigosos, como explicado acima. <strong>Pedir para desinstalar apps</strong>: para abrir a tela de desinstalação do Android quando um app está na lista de malware; quem confirma é você. O app não pede câmera, microfone, localização, contatos, SMS nem acesso a todos os arquivos, e não remove nem altera outros apps sozinho.</p>
+
+    <h2>O que não fazemos</h2>
+    <p>Não pedimos nome, e-mail, CPF ou qualquer outra informação. Não usamos ferramentas de análise, de anúncios ou de terceiros, e não vendemos nem repassamos dados.</p>
+
+    <h2>Crianças</h2>
+    <p>O app não coleta dados de ninguém, inclusive de crianças.</p>
+
+    <h2>Mudanças</h2>
+    <p>Se esta política mudar, a nova versão será publicada nesta mesma página, com a data atualizada.</p>
+
+    <h2>Contato</h2>
+    <p>Dúvidas sobre privacidade podem ser enviadas pela página do projeto: <a href="https://github.com/RayanDiniz/seguranca/issues">github.com/RayanDiniz/seguranca/issues</a>.</p>
+  </main>
+</body>
+</html>

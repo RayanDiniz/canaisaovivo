@@ -1,13 +1,286 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Segurança da ZinidTech: veja quais apps do seu Android têm permissões estranhas, confira os ajustes de segurança do aparelho e verifique arquivos APK.">
+  <title>Segurança ZinidTech</title>
+  <link rel="icon" href="./icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/zt-apps.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="zt-app" id="principal">
+    <header class="zt-barra">
+      <h1>Segurança<span class="zt-ponto">.</span></h1>
+      <button class="zt-icone-botao" id="abrir-opcoes" type="button" aria-label="Opções" title="Opções"></button>
+    </header>
+
+    <nav class="abas" role="tablist" aria-label="Telas">
+      <button class="aba" role="tab" id="aba-painel" data-tela="painel" aria-selected="true" type="button">Painel</button>
+      <button class="aba" role="tab" id="aba-apps" data-tela="apps" aria-selected="false" type="button">Apps</button>
+      <button class="aba" role="tab" id="aba-aparelho" data-tela="aparelho" aria-selected="false" type="button">Aparelho</button>
+      <button class="aba" role="tab" id="aba-arquivo" data-tela="arquivo" aria-selected="false" type="button">Arquivo</button>
+    </nav>
+
+    <p class="faixa-exemplo" id="faixa-exemplo" hidden>Dados de exemplo <button class="zt-botao zt-botao--texto" id="sair-exemplo" type="button">Sair</button></p>
+
+    <main class="zt-conteudo" id="conteudo">
+      <!-- Painel de monitoramento -->
+      <section class="tela" id="tela-painel" role="tabpanel" aria-labelledby="aba-painel">
+        <div class="zt-vazio" id="painel-indisponivel" hidden>
+          <img src="./icone.svg" alt="">
+          <strong>O monitoramento é no Android</strong>
+          <p>No celular, o painel mostra uma nota de segurança do aparelho, os apps de risco, a comparação com a lista de malware e o histórico das verificações. Aqui no computador você pode verificar arquivos na aba Arquivo.</p>
+          <div class="acoes-vazio"><button class="zt-botao" id="ver-exemplo-painel" type="button">Ver um exemplo</button></div>
+        </div>
+
+        <div class="tela" id="painel-conteudo" hidden>
+          <div class="zt-cartao nota-cartao" id="nota-cartao">
+            <div class="nota-anel" id="nota-anel" role="img" aria-label="Nota de segurança">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trilho" cx="60" cy="60" r="52"/><circle class="progresso" id="nota-progresso" cx="60" cy="60" r="52"/></svg>
+              <div class="nota-numero"><strong id="nota-numero">–</strong><span>de 100</span></div>
+            </div>
+            <div class="nota-texto">
+              <strong id="nota-titulo">Verificando…</strong>
+              <small class="zt-apoio" id="nota-quando"></small>
+              <small class="zt-apoio" id="nota-variacao"></small>
+            </div>
+          </div>
+
+          <div class="indicadores">
+            <button class="zt-cartao indicador" type="button" data-ir="apps"><strong id="ind-malware">0</strong><span>Malware encontrado</span></button>
+            <button class="zt-cartao indicador" type="button" data-ir="apps"><strong id="ind-risco">0</strong><span>Apps de risco</span></button>
+            <button class="zt-cartao indicador" type="button" data-ir="aparelho"><strong id="ind-aparelho">0</strong><span>Ajustes a revisar</span></button>
+          </div>
+
+          <div class="zt-cartao bloco">
+            <div class="bloco-topo"><h2>O que resolver</h2></div>
+            <ul class="zt-lista pendencias" id="pendencias"></ul>
+            <p class="zt-apoio" id="sem-pendencias" hidden>Nada para resolver agora.</p>
+          </div>
+
+          <div class="zt-cartao bloco protecao" id="protecao-cartao">
+            <div class="bloco-topo">
+              <h2>Proteção de links</h2>
+              <button class="interruptor" id="protecao-interruptor" type="button" role="switch" aria-checked="false" aria-label="Proteção de links"><span></span></button>
+            </div>
+            <p class="zt-apoio" id="protecao-texto">Bloqueia sites conhecidos por espalhar vírus, em qualquer app: navegador, e-mail, WhatsApp.</p>
+            <ul class="recentes" id="protecao-recentes"></ul>
+          </div>
+
+          <div class="zt-cartao bloco">
+            <div class="bloco-topo"><h2>Monitoramento</h2></div>
+            <ul class="monitoramento" id="monitoramento"></ul>
+            <button class="zt-botao zt-botao--principal" id="verificar-agora" type="button">Verificar agora</button>
+          </div>
+
+          <div class="zt-cartao bloco" id="historico-verificacoes-bloco" hidden>
+            <div class="bloco-topo"><h2>Histórico</h2></div>
+            <ul class="historico-verificacoes" id="historico-verificacoes"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Apps -->
+      <section class="tela" id="tela-apps" role="tabpanel" aria-labelledby="aba-apps" hidden>
+        <div class="zt-vazio" id="apps-indisponivel" hidden>
+          <img src="./icone.svg" alt="">
+          <strong>A análise de apps é no Android</strong>
+          <p>No celular, a Segurança confere cada app instalado e aponta permissões estranhas, como uma lanterna que lê SMS. Aqui no computador você pode verificar arquivos na aba Arquivo.</p>
+          <div class="acoes-vazio"><button class="zt-botao" id="ver-exemplo" type="button">Ver um exemplo</button></div>
+        </div>
+
+        <div class="tela" id="apps-conteudo" hidden>
+          <div class="zt-cartao alerta-malware" id="alerta-malware" hidden role="alert">
+            <strong id="alerta-titulo"></strong>
+            <p id="alerta-texto"></p>
+            <ul class="achados" id="lista-achados"></ul>
+          </div>
+
+          <div class="zt-cartao resumo">
+            <div class="numeros">
+              <div class="numero alto"><strong id="n-alto">0</strong><span>Atenção</span></div>
+              <div class="numero medio"><strong id="n-medio">0</strong><span>Revise</span></div>
+              <div class="numero baixo"><strong id="n-baixo">0</strong><span>Sem alerta</span></div>
+            </div>
+            <p class="zt-apoio" id="resumo-texto"></p>
+            <p class="zt-apoio monitor" id="monitor-texto"></p>
+          </div>
+
+          <div class="filtros">
+            <label class="zt-busca"><span id="icone-busca"></span><input class="zt-campo" id="busca" type="search" placeholder="Buscar app" aria-label="Buscar app" maxlength="60"></label>
+            <label class="linha-check"><input class="zt-check" type="checkbox" id="mostrar-sistema"> Mostrar apps do sistema</label>
+          </div>
+
+          <p class="zt-apoio carregando" id="apps-carregando" hidden>Conferindo os apps…</p>
+          <ul class="zt-lista lista-apps" id="lista-apps"></ul>
+          <p class="zt-apoio vazio-bloco" id="sem-apps" hidden>Nenhum app com esse nome.</p>
+          <button class="zt-botao" id="conferir-fora" type="button" hidden>Conferir no VirusTotal os apps de fora da loja</button>
+        </div>
+      </section>
+
+      <!-- Aparelho -->
+      <section class="tela" id="tela-aparelho" role="tabpanel" aria-labelledby="aba-aparelho" hidden>
+        <div class="zt-vazio" id="aparelho-indisponivel" hidden>
+          <img src="./icone.svg" alt="">
+          <strong>Os ajustes do aparelho são no Android</strong>
+          <p>No celular, a Segurança confere o bloqueio de tela, a data da atualização de segurança, a depuração USB e sinais de root.</p>
+          <div class="acoes-vazio"><button class="zt-botao" id="ver-exemplo-aparelho" type="button">Ver um exemplo</button></div>
+        </div>
+        <ul class="zt-lista lista-aparelho" id="lista-aparelho"></ul>
+      </section>
+
+      <!-- Arquivo -->
+      <section class="tela" id="tela-arquivo" role="tabpanel" aria-labelledby="aba-arquivo" hidden>
+        <div class="zt-cartao bloco">
+          <h2>Verificar um arquivo</h2>
+          <p class="zt-apoio">Escolha um APK (ou qualquer arquivo). O app calcula o código SHA-256 aqui mesmo, e o arquivo não é enviado para lugar nenhum.</p>
+          <button class="zt-botao zt-botao--principal" id="escolher-arquivo" type="button">Escolher arquivo</button>
+          <input type="file" id="entrada-arquivo" hidden>
+        </div>
+        <div class="zt-cartao bloco">
+          <h2>Verificar um link</h2>
+          <p class="zt-apoio">Cole um link para ver se o site está na lista de sites que espalham vírus. A conferência é feita aqui no aparelho.</p>
+          <form class="linha-link" id="form-link" autocomplete="off" novalidate>
+            <input class="zt-campo" id="campo-link" type="url" inputmode="url" placeholder="https://..." maxlength="2000" aria-label="Link">
+            <button class="zt-botao zt-botao--principal" type="submit">Verificar</button>
+          </form>
+          <div class="consulta" id="resultado-link"></div>
+        </div>
+
+        <div class="zt-cartao bloco" id="resultado-arquivo" hidden>
+          <div class="arquivo-topo"><strong id="arq-nome"></strong><small class="zt-apoio" id="arq-tamanho"></small></div>
+          <span class="zt-rotulo">Código SHA-256</span>
+          <code class="codigo" id="arq-codigo"></code>
+          <div class="linha-botoes"><button class="zt-botao" id="copiar-codigo" type="button">Copiar código</button></div>
+          <div class="consulta" id="arq-lista"></div>
+          <div class="consulta" id="arq-consulta"></div>
+        </div>
+        <div class="zt-cartao bloco" id="historico-bloco" hidden>
+          <div class="bloco-topo"><h2>Verificados</h2><button class="zt-botao zt-botao--texto" id="limpar-historico" type="button">Limpar</button></div>
+          <ul class="zt-lista" id="historico"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detalhes de um app -->
+  <section class="zt-folha" id="folha-app" hidden role="dialog" aria-modal="true" aria-labelledby="app-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="app-titulo"></h2>
+    </header>
+    <div class="folha-corpo" id="app-corpo">
+      <div class="app-cabeca">
+        <span class="app-icone grande" id="app-icone"></span>
+        <div class="app-cabeca-texto">
+          <span class="zt-etiqueta" id="app-nivel"></span>
+          <small class="zt-apoio" id="app-pacote"></small>
+        </div>
+      </div>
+      <div class="zt-cartao alerta-malware" id="app-malware" hidden role="alert">
+        <strong>Este app está na lista de malware</strong>
+        <p id="app-malware-texto"></p>
+        <button class="zt-botao zt-botao--principal" id="app-desinstalar" type="button">Desinstalar</button>
+      </div>
+      <ul class="fatos" id="app-fatos"></ul>
+      <div id="app-motivos-bloco">
+        <span class="zt-rotulo">Por que olhar</span>
+        <ul class="motivos" id="app-motivos"></ul>
+      </div>
+      <span class="zt-rotulo">Permissões ligadas</span>
+      <ul class="permissoes" id="app-permissoes"></ul>
+      <div id="app-pedidas-bloco" hidden>
+        <span class="zt-rotulo">Pedidas, mas desligadas</span>
+        <ul class="permissoes" id="app-pedidas"></ul>
+      </div>
+      <span class="zt-rotulo">Código do APK</span>
+      <div class="consulta" id="app-consulta"></div>
+      <div class="folha-rodape">
+        <button class="zt-botao zt-botao--principal" id="app-ajustes" type="button">Abrir nos ajustes do Android</button>
+        <p class="zt-apoio">Nos ajustes você desliga permissões ou desinstala o app. A Segurança não remove apps sozinha, porque o Android não deixa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Aviso antes de ligar a proteção de links (o Google pede que o uso da VPN seja explicado no app) -->
+  <section class="zt-folha" id="folha-protecao" hidden role="dialog" aria-modal="true" aria-labelledby="protecao-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="protecao-titulo">Proteção de links</h2>
+    </header>
+    <div class="folha-corpo">
+      <p>Para bloquear sites perigosos em todos os apps, a Segurança usa a função de VPN do Android. O Android vai pedir a sua permissão e mostrar um ícone de chave na barra.</p>
+      <ul class="limites">
+        <li><strong>Fica no aparelho:</strong> é uma VPN local. Nada do que você acessa é enviado para a ZinidTech nem para servidor nenhum.</li>
+        <li><strong>O que ela olha:</strong> só o nome de cada site que um app tenta abrir (por exemplo, exemplo.com), para comparar com a lista da URLhaus, que vem dentro do app.</li>
+        <li><strong>O que ela guarda:</strong> só quantos sites foram bloqueados e os últimos 20 bloqueados, neste aparelho. Ela não guarda o seu histórico de navegação.</li>
+        <li><strong>Limites:</strong> bloqueia o site inteiro, não um link só. Sites acessados só por número (IP), apps com DNS próprio e o DNS privado do Android em modo estrito passam por fora. Ela não substitui um antivírus completo.</li>
+      </ul>
+      <div class="folha-rodape">
+        <button class="zt-botao zt-botao--principal" id="protecao-ligar" type="button">Entendi, ligar a proteção</button>
+        <button class="zt-botao zt-botao--texto" type="button" data-fechar-texto>Agora não</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Opções -->
+  <section class="zt-folha" id="folha-opcoes" hidden role="dialog" aria-modal="true" aria-labelledby="opcoes-titulo">
+    <header class="folha-topo">
+      <button class="zt-icone-botao" type="button" data-fechar aria-label="Fechar"></button>
+      <h2 id="opcoes-titulo">Opções</h2>
+    </header>
+    <div class="folha-corpo">
+      <span class="zt-rotulo">Consulta ao VirusTotal (opcional)</span>
+      <form class="formulario" id="form-chave" autocomplete="off" novalidate>
+        <p class="zt-apoio">Com a sua chave gratuita do VirusTotal, o app confere se o código SHA-256 de um app ou arquivo já foi apontado como vírus por dezenas de antivírus. Só o código vai na consulta, nunca o arquivo. A chave fica só neste aparelho.</p>
+        <label>Sua chave da API
+          <input class="zt-campo" id="chave-vt" type="password" maxlength="80" placeholder="64 letras e números" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="zt-apoio" id="chave-estado"></p>
+        <p class="erro" id="chave-erro" role="alert"></p>
+        <div class="linha-botoes">
+          <button class="zt-botao zt-botao--principal" type="submit">Salvar chave</button>
+          <button class="zt-botao zt-botao--texto perigo" type="button" id="apagar-chave" hidden>Apagar chave</button>
+        </div>
+        <p class="zt-apoio">Para ter uma chave, crie uma conta grátis em virustotal.com e copie a API key no seu perfil. A conta grátis faz 4 consultas por minuto e 500 por dia.</p>
+      </form>
+
+      <span class="zt-rotulo">O que o app consegue ver</span>
+      <ul class="limites">
+        <li><strong>Bloqueia:</strong> com a proteção de links ligada, sites da lista da URLhaus (abuse.ch) não abrem em nenhum app. Funciona com uma VPN local, que não envia nada para fora do aparelho.</li>
+        <li><strong>Compara:</strong> o código SHA-256 de cada app instalado com uma lista pública de malware para Android (MalwareBazaar, do abuse.ch), que vai junto com o app. Se algum bater, ele avisa e oferece a desinstalação.</li>
+        <li><strong>Vê:</strong> os apps instalados que aparecem na tela inicial, as permissões de cada um, de onde vieram (loja ou arquivo), se usam acessibilidade, administrador ou leitura de notificações, e o código SHA-256 de cada APK.</li>
+        <li><strong>Não vê:</strong> o que cada app faz por dentro, os arquivos de outros apps e o que acontece em segundo plano. Sem root, o Android não deixa nenhum app olhar isso.</li>
+        <li><strong>Não faz:</strong> não remove apps nem desliga permissões sozinho. Ele leva você ao ajuste certo, e você decide.</li>
+        <li><strong>A nota</strong> não diz que um app é vírus. Ela aponta o que merece uma olhada.</li>
+        <li><strong>Não é um antivírus completo:</strong> a Segurança confere o celular quando você abre o app e quando pede. Antivírus mais robustos vigiam o aparelho em tempo real e por isso pegam mais coisas.</li>
+      </ul>
+
+      <span class="zt-rotulo">Sobre</span>
+      <div class="linhas">
+        <a class="linha" href="./politica-de-privacidade.html" target="_blank" rel="noopener"><strong>Política de privacidade</strong><small>Nada sai do aparelho sem você pedir</small></a>
+        <div class="linha sobre"><strong>Segurança ZinidTech</strong><small>Versão 1.0. Funciona sem internet e sem conta. Só a consulta ao VirusTotal usa a internet.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="./js/zt-comum.js"></script>
+  <script src="./js/analise/permissoes.js"></script>
+  <script src="./js/analise/regras-apps.js"></script>
+  <script src="./js/analise/aparelho.js"></script>
+  <script src="./js/analise/hash.js"></script>
+  <script src="./js/analise/fontes.js"></script>
+  <script src="./dados/lista-malware.js"></script>
+  <script src="./js/analise/lista-malware.js"></script>
+  <script src="./js/analise/painel.js"></script>
+  <script src="./dados/lista-links.js"></script>
+  <script src="./js/analise/lista-links.js"></script>
+  <script src="./js/plataforma.js"></script>
+  <script src="./js/app.js"></script>
+</body>
 </html>

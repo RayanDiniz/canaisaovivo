@@ -1,0 +1,86 @@
+name: Listas de malware e de sites (abuse.ch)
+
+# Atualiza as duas listas que vão junto com o app:
+#  - web/dados/lista-malware.js: códigos SHA-256 das amostras de Android da MalwareBazaar (precisa da chave);
+#  - web/dados/lista-links.js: sites usados para espalhar malware, da URLhaus.
+# A chave grátis do abuse.ch fica no secret ABUSECH_AUTH_KEY (veja docs/LISTAS.md).
+# Sem a chave, a lista de malware continua como está no repositório.
+on:
+  schedule:
+    - cron: "30 6 * * 1" # toda segunda, 03:30 em Fortaleza
+  workflow_dispatch:
+
+concurrency:
+  group: listas-abusech
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # para gravar a lista nova na main
+      actions: write # para pedir um APK novo com a lista
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Baixar a exportação da MalwareBazaar
+        id: baixar
+        env:
+          CHAVE: ${{ secrets.ABUSECH_AUTH_KEY }}
+        run: |
+          if [ -z "$CHAVE" ]; then
+            echo "::notice::Sem o secret ABUSECH_AUTH_KEY: a lista de malware não foi atualizada."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/mb"
+          BASE="https://mb-api.abuse.ch/v2/files/exports/$CHAVE"
+          # A exportação completa vem em .zip; se falhar, usa a das últimas 48 horas, que já ajuda.
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/mb/full.csv.zip" "$BASE/full.csv.zip"; then
+            echo "arquivo=$RUNNER_TEMP/mb/full.csv.zip" >> "$GITHUB_OUTPUT"
+          elif curl -fsSL --retry 3 -o "$RUNNER_TEMP/mb/recent.csv" "$BASE/recent.csv"; then
+            echo "::warning::Só a exportação recente funcionou; a lista ficou com as últimas 48 horas."
+            echo "arquivo=$RUNNER_TEMP/mb/recent.csv" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::A MalwareBazaar recusou o download. Confira a chave no secret ABUSECH_AUTH_KEY."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Gerar a lista de malware
+        if: steps.baixar.outputs.ok == 'true'
+        run: python3 scripts/atualizar-lista.py "${{ steps.baixar.outputs.arquivo }}"
+
+      - name: Baixar e gerar a lista de sites (URLhaus)
+        env:
+          CHAVE: ${{ secrets.ABUSECH_AUTH_KEY }}
+        run: |
+          ARQ="$RUNNER_TEMP/hostfile.txt"
+          URL="https://urlhaus.abuse.ch/downloads/hostfile/"
+          if [ -n "$CHAVE" ]; then
+            curl -fsSL --retry 3 -H "Auth-Key: $CHAVE" -o "$ARQ" "$URL" || curl -fsSL --retry 3 -o "$ARQ" "$URL" || true
+          else
+            curl -fsSL --retry 3 -o "$ARQ" "$URL" || true
+          fi
+          if [ -s "$ARQ" ]; then
+            python3 scripts/atualizar-links.py "$ARQ" || echo "::warning::A lista da URLhaus veio vazia."
+          else
+            echo "::warning::Não consegui baixar a lista da URLhaus; a lista de sites continua como está."
+          fi
+
+      - name: Gravar na main e pedir um APK novo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- web/dados/; then
+            echo "As listas não mudaram."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/dados/lista-malware.js web/dados/lista-links.js
+          git commit -m "Atualiza as listas de malware e de sites (abuse.ch)"
+          git push
+          # Push feito com o token do workflow não dispara outros workflows; o APK é pedido aqui.
+          gh workflow run android-apk.yml --ref main
