@@ -272,3 +272,27 @@ test("script da lista de sites: tira IPs e nomes inválidos", () => {
   assert.equal(contexto.SegDadosListaLinks.total, 2);
   assert.equal(contexto.SegDadosListaLinks.hosts, "mal.example\noutro.test");
 });
+
+test("script da lista de sites: CSV da URLhaus, só no ar e sem grandes sites de hospedagem", () => {
+  const raiz = path.join(__dirname, "..");
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "links-csv-"));
+  fs.mkdirSync(path.join(pasta, "scripts"));
+  fs.mkdirSync(path.join(pasta, "web", "dados"), { recursive: true });
+  fs.copyFileSync(path.join(raiz, "scripts", "atualizar-links.py"), path.join(pasta, "scripts", "atualizar-links.py"));
+  const csv = [
+    "################################################################",
+    "# abuse.ch URLhaus Database Dump (CSV)                         #",
+    "# id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter",
+    '"1","2026-12-22 10:00:00","http://perigo.example/a.apk","online","2026-12-22","malware_download","apk","https://urlhaus.abuse.ch/url/1/","r"',
+    '"2","2026-12-22 10:00:00","http://antigo.example/b","offline","2026-11-01","malware_download","","https://urlhaus.abuse.ch/url/2/","r"',
+    '"3","2026-12-22 10:00:00","https://raw.githubusercontent.com/x/y/z.apk","online","2026-12-22","malware_download","","https://urlhaus.abuse.ch/url/3/","r"',
+    '"4","2026-12-22 10:00:00","https://drive.google.com/uc?id=1","online","2026-12-22","malware_download","","https://urlhaus.abuse.ch/url/4/","r"',
+    '"5","2026-12-22 10:00:00","http://1.2.3.4:8080/x","online","2026-12-22","malware_download","","https://urlhaus.abuse.ch/url/5/","r"',
+    '"6","2026-12-22 10:00:00","https://Sub.Mal.Test/p","online","2026-12-22","malware_download","","https://urlhaus.abuse.ch/url/6/","r"',
+  ].join("\n");
+  fs.writeFileSync(path.join(pasta, "online.csv"), csv);
+  execFileSync("python3", ["-I", path.join(pasta, "scripts", "atualizar-links.py"), path.join(pasta, "online.csv")], { stdio: "pipe" });
+  const contexto = {};
+  new (require("node:vm").Script)(fs.readFileSync(path.join(pasta, "web", "dados", "lista-links.js"), "utf8")).runInNewContext({ self: contexto });
+  assert.equal(contexto.SegDadosListaLinks.hosts, "perigo.example\nsub.mal.test");
+});

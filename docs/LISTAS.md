@@ -6,7 +6,7 @@ O app leva duas listas dentro dele, em `web/dados/`. As duas vêm do [abuse.ch](
 | Arquivo | O que tem | De onde vem | Quem usa |
 |---|---|---|---|
 | `web/dados/lista-malware.js` | códigos SHA-256 de amostras de malware para Android (tipo apk) e o nome da família | exportação da [MalwareBazaar](https://bazaar.abuse.ch/export/) | painel, aba Apps e aba Arquivo |
-| `web/dados/lista-links.js` | nomes de sites usados para espalhar malware | lista "hostfile" da [URLhaus](https://urlhaus.abuse.ch) | proteção de links (VPN local) e "Verificar um link" |
+| `web/dados/lista-links.js` | nomes de sites usados para espalhar malware | exportação da [URLhaus](https://urlhaus.abuse.ch) | proteção de links (VPN local) e "Verificar um link" |
 
 Nesta primeira versão as duas listas estão **vazias**: o app funciona, mostra que a lista ainda não veio e analisa pelas permissões.
 Elas enchem na primeira vez que o workflow rodar com a chave.
@@ -19,7 +19,11 @@ A MalwareBazaar pede uma chave (Auth-Key) grátis, ligada a uma conta sua no abu
 2. No GitHub: **Settings → Secrets and variables → Actions → New repository secret**, nome `ABUSECH_AUTH_KEY`, valor a chave.
 3. **Actions → Listas de malware e de sites (abuse.ch) → Run workflow.** Ele baixa as listas, grava na `main` e pede um APK novo.
 
-Sem a chave, o workflow só tenta a URLhaus (que pode funcionar sem chave) e deixa a lista de malware como está.
+Sem a chave, o workflow não baixa nada e as listas ficam como estão. A URLhaus também pede a chave: o endereço antigo
+sem chave (`/downloads/hostfile/`) foi desligado pelo abuse.ch e responde 410.
+
+O workflow avisa no resumo da execução quando não encontra o secret. O nome tem que ser exatamente `ABUSECH_AUTH_KEY`, em
+**Repository secrets** (não em Environments, Variables, Dependabot ou Codespaces).
 
 ## Termos de uso
 
@@ -36,7 +40,10 @@ e os termos deles também restringem uso comercial da API pública: isso fica pa
 - `scripts/atualizar-lista.py` lê a exportação CSV da MalwareBazaar (também em .zip), fica só com as linhas de tipo `apk`,
   tira repetidos, põe em ordem e grava os códigos colados um atrás do outro (64 caracteres cada). No app, a busca é binária,
   rápida mesmo com centenas de milhares de códigos. A família (coluna `signature`) vai num índice de 2 caracteres por código.
-- `scripts/atualizar-links.py` lê o hostfile da URLhaus, tira endereços que são só números (IP) e nomes inválidos e grava um nome por linha.
+- `scripts/atualizar-links.py` lê a exportação da URLhaus (hostfile, lista de links ou CSV, também em .zip). No CSV, fica só com os links
+  que estão no ar. Tira endereços que são só números (IP), nomes inválidos e grandes sites de hospedagem (GitHub, Google Drive,
+  Discord, Dropbox e outros, na lista `NUNCA` do script): a URLhaus lista links de malware dentro deles, mas bloquear o site inteiro
+  quebraria o uso normal do celular. Grava um nome por linha.
 - Os dois arquivos são JavaScript (`self.SegDados... = {...}`), porque a página do app não pode buscar arquivos (a política de
   segurança dela bloqueia). O serviço de VPN do Android lê o mesmo arquivo de dentro do APK.
 
